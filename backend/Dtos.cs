@@ -56,6 +56,15 @@ public class StatusRequest
     public ApplicationStatus Status { get; set; }
 }
 
+public class InterviewRequest
+{
+    public InterviewRound Round { get; set;} = InterviewRound.Technical;
+    public DateTime ScheduledAt { get; set;} = DateTime.UtcNow;
+    [MaxLength(2000)]                      
+    public string? Notes { get; set; } 
+    public InterviewStatus Status { get; set;} = InterviewStatus.Pending;
+
+}
 // ----- What the API sends back to the browser -----
 
 public record AuthResponse(string Token, string Name, string Email);
@@ -69,3 +78,12 @@ public record JobResponse(
     string? Notes,
     ApplicationStatus Status,
     DateOnly AppliedOn);
+
+public record InterviewResponse(
+    int Id,
+    InterviewRound Round,
+    DateTime ScheduledAt,
+    string? Notes,
+    InterviewStatus Status,
+    int JobApplicationId
+);

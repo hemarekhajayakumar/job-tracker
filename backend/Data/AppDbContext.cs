@@ -13,6 +13,7 @@ public class AppDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
     public DbSet<JobApplication> JobApplications => Set<JobApplication>();
+    public DbSet<Interview> Interviews => Set<Interview>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,6 +25,15 @@ public class AppDbContext : DbContext
         // Save the status as text ("Applied") instead of a number (0), so the table is readable.
         modelBuilder.Entity<JobApplication>()
             .Property(job => job.Status)
+            .HasConversion<string>();
+
+        // store the enum as text
+        modelBuilder.Entity<Interview>()
+            .Property(interview => interview.Round)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<Interview>()
+            .Property(interview => interview.Status)
             .HasConversion<string>();
     }
 }
