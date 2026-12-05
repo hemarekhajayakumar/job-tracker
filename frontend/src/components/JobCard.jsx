@@ -1,4 +1,6 @@
 import { STATUSES } from '../statuses.js'
+import {useState} from 'react'
+import {api} from '../api.js'
 
 // One card on the board. It receives its data and actions from BoardPage through props.
 export default function JobCard({ job, onEdit, onDelete, onMove }) {
@@ -6,6 +8,17 @@ export default function JobCard({ job, onEdit, onDelete, onMove }) {
   const appliedOn = new Date(job.appliedOn + 'T00:00').toLocaleDateString(undefined, {
     day: 'numeric', month: 'short', year: 'numeric',
   })
+
+  const [interviews, setInterviews] = useState(null)   // null = not loaded yet
+  const [open, setOpen] = useState(false)             // blank A: closed at the start
+
+  async function toggleInterviews() {
+    if (!open && interviews === null) {
+      const data = await api.getInterviews(job.id)      // blank B: this card's job id
+      setInterviews(data)
+    }
+    setOpen(!open)                                     // blank C: flip open/closed
+  }
 
   return (
     <article
@@ -33,6 +46,22 @@ export default function JobCard({ job, onEdit, onDelete, onMove }) {
         <button className="link" onClick={onEdit}>Edit</button>
         <button className="link danger" onClick={onDelete}>Delete</button>
       </div>
+
+      <button className="link" onClick={toggleInterviews}>                {/* blank A */}
+        {open ? 'Hide interviews' : 'Show interviews'}
+      </button>
+
+      {open && interviews && (
+        interviews.length === 0
+          ? <p className="meta">No interviews yet</p>
+          : <ul className="meta">
+              {interviews.map((iv) => (
+                <li key={iv.id}>                                 {/* blank B */}
+                  {iv.round} · {new Date(iv.scheduledAt).toLocaleDateString()} · {iv.status}   {/* blank C: its status */}
+                </li>
+              ))}
+            </ul>
+      )}
     </article>
   )
 }

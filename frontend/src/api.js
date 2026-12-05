@@ -72,4 +72,5 @@ export const api = {
   updateJob: (id, job) => request('PUT', `/api/jobs/${id}`, job),
   updateJobStatus: (id, status) => request('PATCH', `/api/jobs/${id}/status`, { status }),
   deleteJob: (id) => request('DELETE', `/api/jobs/${id}`),
+  getInterviews: (jobId) => request('GET', `/api/jobs/${jobId}/interviews`),
 }
