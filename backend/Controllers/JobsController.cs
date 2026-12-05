@@ -26,15 +26,26 @@ public class JobsController : ControllerBase
 
     // GET /api/jobs  ->  all applications of the logged-in user
     [HttpGet]
-    public async Task<List<JobResponse>> GetAll()
+    public async Task<List<JobResponse>> GetAll(ApplicationStatus? status, int page = 1, int pageSize = 50)
     {
-        var jobs = await _db.JobApplications
-            .Where(job => job.UserId == CurrentUserId)
-            .OrderByDescending(job => job.AppliedOn)
-            .ThenByDescending(job => job.Id)
-            .ToListAsync();
+          // 1. Start the query. Not run yet!
+    var query = _db.JobApplications.Where(job => job.UserId == CurrentUserId);
 
-        return jobs.Select(ToResponse).ToList();
+    // 2. Filter only if a status was sent
+    if (status != null)
+    {
+        query = query.Where(job => job.Status == status);          
+    }
+
+    // 3. Sort, then pick one page
+    var jobs = await query
+        .OrderByDescending(job => job.AppliedOn)
+        .ThenByDescending(job => job.Id)
+        .Skip((page - 1) * pageSize)                                
+        .Take(pageSize)                        
+        .ToListAsync();                                 
+
+    return jobs.Select(ToResponse).ToList();
     }
 
     [HttpGet("stats")]
